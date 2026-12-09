@@ -1,0 +1,1091 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>故事加油站</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Tone.js for gentle UI click sound effects (no external audio URLs) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+  <!-- Google Fonts: Inter, Noto Sans TC & Fredoka for playful display headings -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans TC"', '"Inter"', 'sans-serif'],
+            display: ['"Fredoka"', '"Noto Sans TC"', 'sans-serif']
+          },
+          colors: {
+            cream: '#FFF6E3',
+            folderYellow: '#F4C33B',
+            folderOrange: '#EE632E',
+            folderBlue: '#2861D1',
+            folderGreen: '#269B66'
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="min-h-screen bg-[#FFF6E3] text-slate-800 font-sans antialiased selection:bg-amber-200 selection:text-slate-900 overflow-x-hidden">
+
+  <!-- Decorative subtle halftone polka-dot backdrop (inline SVG layer) -->
+  <div class="fixed inset-0 pointer-events-none z-0 opacity-45" aria-hidden="true">
+    <svg class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <pattern id="cream-dots" x="0" y="0" width="28" height="28" patternUnits="userSpaceOnUse">
+          <circle cx="6" cy="6" r="2.2" fill="#F6D58E" />
+        </pattern>
+      </defs>
+      <rect width="100%" height="100%" fill="url(#cream-dots)" />
+    </svg>
+  </div>
+
+  <!-- ==================== TOP BAR ==================== -->
+  <header class="sticky top-0 z-30 bg-[#FFF6E3]/90 backdrop-blur-md border-b border-amber-200/80">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand / Home Trigger -->
+      <button
+        id="brand-home-btn"
+        type="button"
+        class="flex items-center gap-2.5 text-left group cursor-pointer focus:outline-none"
+        title="回到故事加油站目錄"
+      >
+        <span class="w-10 h-10 rounded-2xl bg-[#EE632E] text-white flex items-center justify-center text-xl shadow-md shadow-orange-200 group-hover:scale-105 transition-transform">
+          ♡
+        </span>
+        <div>
+          <h1 class="text-lg sm:text-xl font-black tracking-wide text-slate-800 leading-tight">
+            故事加油站
+          </h1>
+          <p class="text-[11px] sm:text-xs text-amber-800/80 font-medium">
+            從失敗中重新站起來的 8 個真實故事
+          </p>
+        </div>
+      </button>
+
+      <!-- Right Status & Controls -->
+      <div class="flex items-center gap-2 sm:gap-2.5">
+        <!-- Reading Progress Pill -->
+        <div
+          id="progress-pill"
+          class="px-3.5 py-2 rounded-2xl bg-white border-2 border-amber-200 text-xs sm:text-sm font-bold text-amber-900 flex items-center gap-1.5 shadow-sm"
+        >
+          <span>⛽</span>
+          <span>已閱讀 <span id="read-count" class="text-[#EE632E]">0</span> / 8</span>
+        </div>
+
+        <!-- Reset Progress Button (only shown when at least 1 story is read) -->
+        <button
+          id="btn-reset-progress"
+          type="button"
+          class="hidden px-3 py-2 rounded-2xl bg-white hover:bg-amber-50 border-2 border-amber-200 text-xs font-semibold text-slate-500 hover:text-slate-800 transition-all cursor-pointer"
+          title="清除已讀紀錄"
+        >
+          重設紀錄
+        </button>
+
+        <!-- Sound Toggle Button -->
+        <button
+          id="btn-sound-toggle"
+          type="button"
+          class="px-3 py-2 rounded-2xl bg-white hover:bg-amber-50 border-2 border-amber-200 text-xs sm:text-sm font-semibold text-slate-700 transition-all flex items-center gap-1 shadow-sm cursor-pointer"
+          title="開啟或關閉點擊音效"
+        >
+          <span id="sound-icon">🔊</span>
+          <span class="hidden sm:inline" id="sound-label">音效</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT AREA ==================== -->
+  <main class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-10">
+
+    <!-- ==================== VIEW 1: DIRECTORY (8 RETRO FOLDERS) ==================== -->
+    <section id="view-directory" class="space-y-8">
+      <!-- Welcome Hero Banner -->
+      <div class="text-center max-w-2xl mx-auto space-y-2.5">
+        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/90 border-2 border-amber-300/80 text-xs sm:text-sm font-bold text-amber-900 shadow-sm">
+          <span>📂</span>
+          <span>點開任一個資料夾，探索他們面對失敗的秘密！</span>
+        </div>
+        <h2 class="text-2xl sm:text-4xl font-black text-slate-800 tracking-wide">
+          今天想先聽哪一個故事？
+        </h2>
+        <!-- Visual progress bar -->
+        <div class="max-w-xs mx-auto pt-1">
+          <div class="w-full h-3 rounded-full bg-amber-200/70 overflow-hidden border border-amber-300/60">
+            <div
+              id="progress-bar-fill"
+              class="h-full w-0 rounded-full bg-gradient-to-r from-[#EE632E] via-[#F4C33B] to-[#269B66] transition-all duration-500"
+            ></div>
+          </div>
+          <p id="progress-encouragement" class="text-xs text-amber-900/70 font-medium mt-1.5">
+            每讀完一個故事，資料夾就會蓋上「已加油 ✓」印章喔！
+          </p>
+        </div>
+      </div>
+
+      <!-- 4x2 Folder Grid (responsive: 1 col xs, 2 cols sm, 4 cols lg) -->
+      <div
+        id="folder-grid"
+        class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-7"
+      >
+        <!-- Rendered dynamically via JS -->
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: STORY DETAIL PAGE ==================== -->
+    <section id="view-story" class="hidden max-w-4xl mx-auto space-y-5">
+      <!-- Top Action Bar inside Story View -->
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <button
+          id="btn-back-top"
+          type="button"
+          class="px-5 py-2.5 rounded-full bg-[#EE632E] hover:bg-[#d95422] text-white font-bold text-sm sm:text-base shadow-md shadow-orange-200 active:scale-95 transition-all flex items-center gap-2 cursor-pointer"
+        >
+          <span class="w-6 h-6 rounded-full bg-white/20 flex items-center justify-center text-sm">↩</span>
+          <span>回目錄</span>
+        </button>
+
+        <!-- Font Size Controls for easy reading on phones / tablets / projectors -->
+        <div class="flex items-center gap-1.5 bg-white px-2.5 py-1.5 rounded-2xl border-2 border-amber-200 shadow-sm">
+          <span class="text-xs font-bold text-slate-500 px-1.5">字體大小</span>
+          <button
+            type="button"
+            data-fontsize="sm"
+            class="font-size-btn px-2.5 py-1 rounded-xl text-xs font-bold text-slate-600 hover:bg-amber-100 transition-all cursor-pointer"
+          >
+            標準
+          </button>
+          <button
+            type="button"
+            data-fontsize="md"
+            class="font-size-btn px-2.5 py-1 rounded-xl text-xs font-bold bg-[#F4C33B] text-slate-900 transition-all cursor-pointer"
+          >
+            適中
+          </button>
+          <button
+            type="button"
+            data-fontsize="lg"
+            class="font-size-btn px-2.5 py-1 rounded-xl text-xs font-bold text-slate-600 hover:bg-amber-100 transition-all cursor-pointer"
+          >
+            放大
+          </button>
+        </div>
+      </div>
+
+      <!-- Main Storybook Card (Retro Browser Window Style) -->
+      <article class="rounded-3xl bg-white border-4 border-[#F4C33B] shadow-xl shadow-amber-900/10 overflow-hidden">
+        <!-- Retro Browser Top Window Strip -->
+        <div class="bg-[#F4C33B] px-5 py-3 flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="px-3 py-1 rounded-full bg-[#2861D1] text-white text-xs font-bold tracking-wider shadow-sm">
+              STORY #<span id="story-index-num">1</span>
+            </span>
+            <span id="story-category-tag" class="text-xs sm:text-sm font-bold text-amber-950/80">
+              真實故事檔案
+            </span>
+          </div>
+          <!-- Signature 3 White Dots -->
+          <div class="flex items-center gap-2" aria-hidden="true">
+            <span class="w-3.5 h-3.5 rounded-full bg-white shadow-inner"></span>
+            <span class="w-3.5 h-3.5 rounded-full bg-white shadow-inner"></span>
+            <span class="w-3.5 h-3.5 rounded-full bg-white shadow-inner"></span>
+          </div>
+        </div>
+
+        <!-- Card Body: Responsive 2-Column Layout -->
+        <div class="p-6 sm:p-10 bg-gradient-to-b from-[#FFFDF7] to-white space-y-8">
+          <!-- Playful Hand-Drawn "ABOUT + Colorful Title" Header -->
+          <div class="flex flex-col items-center text-center space-y-2">
+            <!-- Hand-drawn colorful ABOUT + stars & smiley SVG -->
+            <div class="flex items-center justify-center gap-3 select-none">
+              <span class="text-2xl sm:text-3xl text-[#2861D1] -rotate-12 inline-block">☺</span>
+              <span class="font-display font-bold text-2xl sm:text-4xl tracking-widest flex items-baseline gap-0.5">
+                <span class="text-[#F4C33B] -rotate-6 inline-block drop-shadow-[1px_2px_0px_#1e293b]">A</span>
+                <span class="text-[#EE632E] rotate-3 inline-block drop-shadow-[1px_2px_0px_#1e293b]">B</span>
+                <span class="text-[#269B66] -rotate-3 inline-block drop-shadow-[1px_2px_0px_#1e293b]">O</span>
+                <span class="text-[#2861D1] rotate-6 inline-block drop-shadow-[1px_2px_0px_#1e293b]">U</span>
+                <span class="text-[#269B66] -rotate-3 inline-block drop-shadow-[1px_2px_0px_#1e293b]">T</span>
+              </span>
+              <span class="text-2xl sm:text-3xl text-[#8BC34A] rotate-12 inline-block drop-shadow-[1px_1px_0px_#2861D1]">★</span>
+            </div>
+
+            <!-- Multicolor Bold Story Title (Dynamically Styled) -->
+            <h2
+              id="story-detail-title"
+              class="text-3xl sm:text-5xl font-black tracking-wider flex flex-wrap justify-center gap-0.5 pt-1"
+            ></h2>
+          </div>
+
+          <!-- Content Grid: Retro Photo Frame + Story Paragraphs -->
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-7 sm:gap-9 items-start">
+            <!-- Left: Retro Tilted Photo Window -->
+            <div class="md:col-span-5 flex flex-col items-center">
+              <div class="w-full max-w-[320px] rounded-3xl bg-[#F4C33B] p-2.5 shadow-lg shadow-amber-900/15 -rotate-1 hover:rotate-0 transition-transform duration-300">
+                <!-- Blue mini titlebar with 3 white dots -->
+                <div class="bg-[#2861D1] rounded-t-2xl px-3.5 py-2 flex items-center justify-between mb-2">
+                  <span id="story-frame-badge" class="text-[11px] font-bold text-white/95 tracking-wide truncate">
+                    檔案照片
+                  </span>
+                  <div class="flex items-center gap-1.5" aria-hidden="true">
+                    <span class="w-2.5 h-2.5 rounded-full bg-white"></span>
+                    <span class="w-2.5 h-2.5 rounded-full bg-white"></span>
+                    <span class="w-2.5 h-2.5 rounded-full bg-white"></span>
+                  </div>
+                </div>
+                <!-- Image / Custom SVG Container -->
+                <div
+                  id="story-detail-visual"
+                  class="w-full aspect-[4/3] rounded-b-2xl rounded-t-md bg-white overflow-hidden flex items-center justify-center"
+                ></div>
+              </div>
+
+              <!-- Gentle Highlight Pill below visual -->
+              <div class="mt-4 px-4 py-2 rounded-2xl bg-amber-50 border border-amber-200/80 text-center max-w-[320px] w-full">
+                <span class="text-xs font-bold text-amber-800 block">💡 面對失敗的關鍵轉折</span>
+                <span id="story-key-takeaway" class="text-xs sm:text-sm font-semibold text-slate-700 mt-0.5 block"></span>
+              </div>
+            </div>
+
+            <!-- Right: Clean, Generously Spaced Story Text -->
+            <div class="md:col-span-7 flex flex-col justify-between space-y-6">
+              <div
+                id="story-detail-body"
+                class="space-y-5 text-slate-700 leading-[1.95] text-base sm:text-lg font-medium tracking-wide"
+              ></div>
+
+              <!-- Signature Bottom-Right Return to Directory Button (matching PDF) -->
+              <div class="pt-4 border-t-2 border-dashed border-amber-200 flex flex-wrap items-center justify-between gap-3">
+                <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs sm:text-sm font-bold">
+                  <span>✓</span>
+                  <span>已將這則故事收入能量庫！</span>
+                </span>
+
+                <button
+                  id="btn-back-bottom"
+                  type="button"
+                  class="group inline-flex items-center gap-2.5 px-6 py-3 rounded-full bg-[#EE632E] hover:bg-[#d95422] text-white font-black text-base sm:text-lg shadow-lg shadow-orange-200 active:scale-95 transition-all cursor-pointer"
+                >
+                  <span class="w-8 h-8 rounded-full bg-white text-[#EE632E] flex items-center justify-center text-lg font-black group-hover:-translate-x-0.5 transition-transform">
+                    ↩
+                  </span>
+                  <span class="underline underline-offset-4 decoration-2">回目錄</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="relative z-10 py-6 px-4 text-center text-xs text-amber-900/60 font-medium">
+    故事加油站 ・ 每一次失敗，都是調整方向再出發的起點 ✨
+  </footer>
+
+  <!-- ==================== TOAST NOTIFICATION (No alert()) ==================== -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ==================== APPLICATION SCRIPT ==================== -->
+  <script>
+    // =========================================================================
+    // 1. CUSTOM SVG ILLUSTRATIONS (Built-in, crisp, zero broken links!)
+    //    若老師未來想換成簡報裡的真實照片，只要將照片上傳到 GitHub 並填入下方的 imageUrl 即可
+    // =========================================================================
+    const STORY_SVGS = {
+      wright: `
+        <svg viewBox="0 0 320 240" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="sky-w" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#87CEFA"/>
+              <stop offset="100%" stop-color="#E0F4FF"/>
+            </linearGradient>
+          </defs>
+          <rect width="320" height="240" fill="url(#sky-w)"/>
+          <!-- Fluffy clouds -->
+          <g fill="#FFFFFF" opacity="0.9">
+            <circle cx="60" cy="58" r="18"/><circle cx="80" cy="52" r="22"/><circle cx="102" cy="58" r="16"/>
+            <circle cx="242" cy="48" r="16"/><circle cx="262" cy="44" r="20"/><circle cx="282" cy="50" r="15"/>
+          </g>
+          <!-- Rolling sand dunes of Kitty Hawk -->
+          <path d="M0 190 Q90 165 180 188 T320 178 L320 240 L0 240 Z" fill="#F2D08B"/>
+          <path d="M0 208 Q120 190 240 206 T320 200 L320 240 L0 240 Z" fill="#E3B96A"/>
+          <!-- Biplane flying upward -->
+          <g transform="translate(155, 118) rotate(-11)">
+            <!-- Tail -->
+            <path d="M-85 -8 L-58 -2 L-62 12 L-85 10 Z" fill="#D97706" stroke="#451A03" stroke-width="2.5"/>
+            <!-- Fuselage -->
+            <rect x="-70" y="-4" width="128" height="22" rx="10" fill="#F59E0B" stroke="#451A03" stroke-width="2.5"/>
+            <!-- Lower wing -->
+            <rect x="-26" y="10" width="96" height="12" rx="6" fill="#FDE68A" stroke="#451A03" stroke-width="2.5"/>
+            <!-- Struts -->
+            <line x1="-8" y1="-22" x2="-8" y2="12" stroke="#451A03" stroke-width="3"/>
+            <line x1="36" y1="-22" x2="36" y2="12" stroke="#451A03" stroke-width="3"/>
+            <!-- Upper wing -->
+            <rect x="-32" y="-28" width="108" height="14" rx="7" fill="#FEF3C7" stroke="#451A03" stroke-width="2.5"/>
+            <!-- Roundel insignia -->
+            <circle cx="52" cy="-21" r="5" fill="#2861D1"/>
+            <circle cx="52" cy="-21" r="2.2" fill="#EE632E"/>
+            <!-- Pilot silhouette -->
+            <circle cx="-16" cy="-8" r="7" fill="#78350F"/>
+            <!-- Engine nose & spinning propeller -->
+            <rect x="52" y="-5" width="14" height="24" rx="4" fill="#64748B" stroke="#1E293B" stroke-width="2.5"/>
+            <ellipse cx="70" cy="7" rx="4" ry="26" fill="#FFFFFF" opacity="0.7" stroke="#334155" stroke-width="2"/>
+            <!-- Wheels -->
+            <line x1="16" y1="22" x2="22" y2="38" stroke="#451A03" stroke-width="2.5"/>
+            <circle cx="24" cy="40" r="8" fill="#1E293B"/><circle cx="24" cy="40" r="3" fill="#CBD5E1"/>
+          </g>
+          <!-- Motion streaks -->
+          <g stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" opacity="0.8">
+            <line x1="36" y1="138" x2="62" y2="132"/>
+            <line x1="24" y1="152" x2="54" y2="145"/>
+          </g>
+        </svg>
+      `,
+      tai: `
+        <svg viewBox="0 0 320 240" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+          <!-- Badminton Court Green -->
+          <rect width="320" height="240" fill="#1F8A65"/>
+          <!-- Court white lines -->
+          <rect x="20" y="20" width="280" height="200" fill="none" stroke="#FFFFFF" stroke-width="3" opacity="0.65"/>
+          <line x1="160" y1="20" x2="160" y2="220" stroke="#FFFFFF" stroke-width="3" stroke-dasharray="8 6" opacity="0.65"/>
+          <!-- Dynamic golden burst behind racket -->
+          <circle cx="160" cy="120" r="76" fill="#34D399" opacity="0.35"/>
+          <!-- Badminton Racket -->
+          <g transform="translate(132, 132) rotate(-32)">
+            <!-- Handle -->
+            <rect x="-7" y="42" width="14" height="52" rx="5" fill="#1E3A8A" stroke="#0F172A" stroke-width="2.5"/>
+            <line x1="-6" y1="54" x2="6" y2="60" stroke="#60A5FA" stroke-width="2"/>
+            <line x1="-6" y1="68" x2="6" y2="74" stroke="#60A5FA" stroke-width="2"/>
+            <!-- Shaft -->
+            <rect x="-3" y="4" width="6" height="40" fill="#E2E8F0" stroke="#0F172A" stroke-width="2"/>
+            <!-- Racket Head -->
+            <ellipse cx="0" cy="-38" rx="36" ry="44" fill="#FFFFFF" fill-opacity="0.2" stroke="#F4C33B" stroke-width="7"/>
+            <ellipse cx="0" cy="-38" rx="36" ry="44" fill="none" stroke="#0F172A" stroke-width="2"/>
+            <!-- Strings -->
+            <g stroke="#FFFFFF" stroke-width="1.2" opacity="0.85">
+              <line x1="-22" y1="-68" x2="-22" y2="-8"/><line x1="-11" y1="-78" x2="-11" y2="2"/>
+              <line x1="0" y1="-81" x2="0" y2="5"/><line x1="11" y1="-78" x2="11" y2="2"/>
+              <line x1="22" y1="-68" x2="22" y2="-8"/>
+              <line x1="-30" y1="-58" x2="30" y2="-58"/><line x1="-35" y1="-44" x2="35" y2="-44"/>
+              <line x1="-35" y1="-30" x2="35" y2="-30"/><line x1="-28" y1="-16" x2="28" y2="-16"/>
+            </g>
+          </g>
+          <!-- Flying Shuttlecock -->
+          <g transform="translate(226, 78) rotate(32)">
+            <path d="M-18 -24 L18 -24 L11 10 L-11 10 Z" fill="#FFFFFF" stroke="#1E293B" stroke-width="2.5"/>
+            <line x1="-6" y1="-24" x2="-4" y2="10" stroke="#CBD5E1" stroke-width="2"/>
+            <line x1="6" y1="-24" x2="4" y2="10" stroke="#CBD5E1" stroke-width="2"/>
+            <rect x="-11" y="5" width="22" height="5" fill="#EE632E"/>
+            <path d="M-11 10 A11 11 0 0 0 11 10 Z" fill="#FDE68A" stroke="#1E293B" stroke-width="2.5"/>
+          </g>
+          <!-- Crown / #1 Trophy Badge -->
+          <g transform="translate(248, 178)">
+            <circle cx="0" cy="0" r="26" fill="#F4C33B" stroke="#78350F" stroke-width="2.5"/>
+            <text x="0" y="6" text-anchor="middle" font-size="16" font-weight="900" fill="#78350F">NO.1</text>
+          </g>
+        </svg>
+      `,
+      lego: `
+        <svg viewBox="0 0 320 240" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+          <rect width="320" height="240" fill="#FFF2CC"/>
+          <!-- Background playful geometric accents -->
+          <circle cx="48" cy="48" r="24" fill="#FEE2E2"/>
+          <circle cx="276" cy="196" r="32" fill="#DBEAFE"/>
+          <!-- Blue Brick (back left) -->
+          <g transform="translate(46, 86)">
+            <rect x="8" y="-12" width="22" height="14" rx="4" fill="#2563EB" stroke="#1E293B" stroke-width="2.5"/>
+            <rect x="44" y="-12" width="22" height="14" rx="4" fill="#2563EB" stroke="#1E293B" stroke-width="2.5"/>
+            <rect x="80" y="-12" width="22" height="14" rx="4" fill="#2563EB" stroke="#1E293B" stroke-width="2.5"/>
+            <rect x="0" y="0" width="110" height="52" rx="7" fill="#3B82F6" stroke="#1E293B" stroke-width="3"/>
+          </g>
+          <!-- Yellow Brick (top right) -->
+          <g transform="translate(178, 54) rotate(8)">
+            <rect x="10" y="-11" width="20" height="13" rx="4" fill="#EAB308" stroke="#1E293B" stroke-width="2.5"/>
+            <rect x="44" y="-11" width="20" height="13" rx="4" fill="#EAB308" stroke="#1E293B" stroke-width="2.5"/>
+            <rect x="0" y="0" width="74" height="46" rx="7" fill="#FACC15" stroke="#1E293B" stroke-width="3"/>
+          </g>
+          <!-- Red Main Brick (center front) -->
+          <g transform="translate(96, 134) rotate(-5)">
+            <rect x="10" y="-12" width="24" height="14" rx="4" fill="#DC2626" stroke="#1E293B" stroke-width="2.5"/>
+            <rect x="48" y="-12" width="24" height="14" rx="4" fill="#DC2626" stroke="#1E293B" stroke-width="2.5"/>
+            <rect x="86" y="-12" width="24" height="14" rx="4" fill="#DC2626" stroke="#1E293B" stroke-width="2.5"/>
+            <rect x="0" y="0" width="120" height="56" rx="8" fill="#EF4444" stroke="#1E293B" stroke-width="3"/>
+            <text x="60" y="36" text-anchor="middle" font-size="22" font-weight="900" fill="#FFFFFF" stroke="#1E293B" stroke-width="1">LEGO</text>
+          </g>
+          <!-- Green Brick (bottom right) -->
+          <g transform="translate(216, 146) rotate(6)">
+            <rect x="10" y="-10" width="18" height="12" rx="4" fill="#16A34A" stroke="#1E293B" stroke-width="2.5"/>
+            <rect x="38" y="-10" width="18" height="12" rx="4" fill="#16A34A" stroke="#1E293B" stroke-width="2.5"/>
+            <rect x="0" y="0" width="66" height="42" rx="7" fill="#22C55E" stroke="#1E293B" stroke-width="3"/>
+          </g>
+        </svg>
+      `,
+      spielberg: `
+        <svg viewBox="0 0 320 240" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="ocean-sky" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#1E3A8A"/>
+              <stop offset="60%" stop-color="#2563EB"/>
+              <stop offset="100%" stop-color="#0EA5E9"/>
+            </linearGradient>
+          </defs>
+          <rect width="320" height="240" fill="url(#ocean-sky)"/>
+          <!-- Spotlight moon -->
+          <circle cx="255" cy="54" r="28" fill="#FEF08A" opacity="0.9"/>
+          <!-- Iconic Shark Fin cutting through water -->
+          <path d="M126 168 Q144 96 196 86 Q172 128 184 168 Z" fill="#1E293B" stroke="#0F172A" stroke-width="3"/>
+          <!-- Ocean waves -->
+          <path d="M0 164 Q40 148 80 164 T160 164 T240 164 T320 164 L320 240 L0 240 Z" fill="#0284C7"/>
+          <path d="M0 188 Q45 174 90 188 T180 188 T270 188 T320 188 L320 240 L0 240 Z" fill="#0369A1"/>
+          <!-- Film Clapperboard (bottom left) -->
+          <g transform="translate(32, 128) rotate(-8)">
+            <rect x="0" y="16" width="84" height="58" rx="6" fill="#0F172A" stroke="#FFFFFF" stroke-width="2.5"/>
+            <rect x="0" y="0" width="84" height="18" rx="4" fill="#F4C33B" stroke="#0F172A" stroke-width="2.5"/>
+            <path d="M14 0 L26 18 M38 0 L50 18 M62 0 L74 18" stroke="#0F172A" stroke-width="6"/>
+            <line x1="12" y1="36" x2="72" y2="36" stroke="#94A3B8" stroke-width="2.5"/>
+            <line x1="12" y1="52" x2="54" y2="52" stroke="#94A3B8" stroke-width="2.5"/>
+            <text x="42" y="68" text-anchor="middle" font-size="10" font-weight="800" fill="#F4C33B">ACTION!</text>
+          </g>
+          <!-- Suspense ripples -->
+          <g stroke="#BAE6FD" stroke-width="2.5" stroke-linecap="round" fill="none">
+            <path d="M114 168 Q155 156 198 168"/>
+            <path d="M210 156 Q226 150 240 156"/>
+          </g>
+        </svg>
+      `,
+      disney: `
+        <svg viewBox="0 0 320 240" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="magic-night" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#312E81"/>
+              <stop offset="100%" stop-color="#6366F1"/>
+            </linearGradient>
+          </defs>
+          <rect width="320" height="240" fill="url(#magic-night)"/>
+          <!-- Magic shooting star arc -->
+          <path d="M36 130 Q150 16 284 96" fill="none" stroke="#FDE047" stroke-width="3.5" stroke-dasharray="7 5" stroke-linecap="round"/>
+          <text x="274" y="102" font-size="22" fill="#FEF08A">✦</text>
+          <!-- Twinkling stars -->
+          <g fill="#FEF9C3">
+            <circle cx="58" cy="54" r="3"/><circle cx="112" cy="40" r="2.2"/>
+            <circle cx="242" cy="46" r="3.2"/><circle cx="282" cy="140" r="2.5"/>
+          </g>
+          <!-- Fairytale Castle Silhouette -->
+          <g fill="#E0E7FF" stroke="#1E1B4B" stroke-width="2.2">
+            <rect x="96" y="148" width="128" height="72" rx="4"/>
+            <!-- Towers -->
+            <rect x="108" y="108" width="24" height="44"/>
+            <polygon points="104,108 120,76 136,108" fill="#60A5FA"/>
+            <rect x="188" y="108" width="24" height="44"/>
+            <polygon points="184,108 200,76 216,108" fill="#60A5FA"/>
+            <!-- Center tall spire -->
+            <rect x="144" y="88" width="32" height="64"/>
+            <polygon points="138,88 160,46 182,88" fill="#F4C33B"/>
+            <!-- Castle gate -->
+            <path d="M144 220 L144 182 A16 16 0 0 1 176 182 L176 220 Z" fill="#312E81"/>
+          </g>
+          <!-- Classic animation pencil & film badge -->
+          <g transform="translate(56, 178)">
+            <circle cx="0" cy="0" r="22" fill="#F4C33B" stroke="#1E1B4B" stroke-width="2.5"/>
+            <circle cx="-15" cy="-16" r="10" fill="#1E1B4B"/>
+            <circle cx="15" cy="-16" r="10" fill="#1E1B4B"/>
+            <circle cx="0" cy="2" r="13" fill="#1E1B4B"/>
+          </g>
+        </svg>
+      `,
+      kfc: `
+        <svg viewBox="0 0 320 240" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+          <rect width="320" height="240" fill="#FFF0E5"/>
+          <circle cx="160" cy="126" r="88" fill="#FEE2E2"/>
+          <!-- Crispy golden fried chicken pieces sticking out of bucket -->
+          <g fill="#D97706" stroke="#78350F" stroke-width="2.5">
+            <ellipse cx="122" cy="94" rx="28" ry="22" transform="rotate(-18 122 94)"/>
+            <ellipse cx="164" cy="86" rx="30" ry="24"/>
+            <ellipse cx="202" cy="98" rx="26" ry="20" transform="rotate(20 202 98)"/>
+            <circle cx="144" cy="100" r="20" fill="#F59E0B"/>
+            <circle cx="182" cy="102" r="19" fill="#F59E0B"/>
+          </g>
+          <!-- Red & White Striped Bucket -->
+          <g>
+            <polygon points="94,108 226,108 208,214 112,214" fill="#FFFFFF" stroke="#1E293B" stroke-width="3"/>
+            <!-- Red Stripes -->
+            <polygon points="108,108 132,108 138,214 118,214" fill="#DC2626"/>
+            <polygon points="150,108 172,108 170,214 152,214" fill="#DC2626"/>
+            <polygon points="190,108 214,108 202,214 184,214" fill="#DC2626"/>
+            <!-- Bucket Rim -->
+            <rect x="88" y="102" width="144" height="14" rx="7" fill="#FFFFFF" stroke="#1E293B" stroke-width="3"/>
+            <!-- Bow tie badge on bucket -->
+            <circle cx="160" cy="160" r="24" fill="#FFFBEB" stroke="#1E293B" stroke-width="2.5"/>
+            <polygon points="146,154 160,162 146,170" fill="#1E293B"/>
+            <polygon points="174,154 160,162 174,170" fill="#1E293B"/>
+            <circle cx="160" cy="162" r="4" fill="#DC2626"/>
+          </g>
+          <!-- Warm aroma steam lines -->
+          <g stroke="#F97316" stroke-width="3" fill="none" stroke-linecap="round">
+            <path d="M126 58 Q120 46 128 36"/>
+            <path d="M162 50 Q156 38 164 28"/>
+            <path d="M198 58 Q192 46 200 36"/>
+          </g>
+        </svg>
+      `,
+      hubble: `
+        <svg viewBox="0 0 320 240" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="space-h" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#020617"/>
+              <stop offset="70%" stop-color="#0F172A"/>
+              <stop offset="100%" stop-color="#1D4ED8"/>
+            </linearGradient>
+          </defs>
+          <rect width="320" height="240" fill="url(#space-h)"/>
+          <!-- Earth curvature at bottom -->
+          <path d="M-20 220 Q160 156 340 220 L340 240 L-20 240 Z" fill="#38BDF8" opacity="0.85"/>
+          <path d="M-20 230 Q160 172 340 230 L340 240 L-20 240 Z" fill="#2563EB"/>
+          <!-- Stars -->
+          <g fill="#FFFFFF">
+            <circle cx="42" cy="40" r="2"/><circle cx="96" cy="28" r="1.5"/>
+            <circle cx="246" cy="36" r="2.2"/><circle cx="288" cy="78" r="1.8"/>
+            <circle cx="62" cy="116" r="1.5"/><circle cx="272" cy="144" r="2"/>
+          </g>
+          <!-- Hubble Space Telescope -->
+          <g transform="translate(162, 108) rotate(22)">
+            <!-- Solar Arrays -->
+            <rect x="-24" y="-68" width="38" height="46" rx="3" fill="#1D4ED8" stroke="#93C5FD" stroke-width="2"/>
+            <line x1="-24" y1="-45" x2="14" y2="-45" stroke="#93C5FD" stroke-width="1.5"/>
+            <line x1="-5" y1="-68" x2="-5" y2="-22" stroke="#93C5FD" stroke-width="1.5"/>
+
+            <rect x="-24" y="22" width="38" height="46" rx="3" fill="#1D4ED8" stroke="#93C5FD" stroke-width="2"/>
+            <line x1="-24" y1="45" x2="14" y2="45" stroke="#93C5FD" stroke-width="1.5"/>
+            <line x1="-5" y1="22" x2="-5" y2="68" stroke="#93C5FD" stroke-width="1.5"/>
+
+            <!-- Main Cylindrical Tube -->
+            <rect x="-66" y="-20" width="120" height="40" rx="8" fill="#CBD5E1" stroke="#334155" stroke-width="2.5"/>
+            <rect x="8" y="-23" width="52" height="46" rx="6" fill="#E2E8F0" stroke="#334155" stroke-width="2.5"/>
+            <!-- Aperture door open -->
+            <path d="M-66 -20 L-88 -36 L-82 -42 L-58 -20 Z" fill="#94A3B8" stroke="#334155" stroke-width="2"/>
+            <!-- Gold foil accent -->
+            <rect x="-12" y="-20" width="20" height="40" fill="#F4C33B"/>
+            <!-- Lens glint -->
+            <ellipse cx="-66" cy="0" rx="5" ry="16" fill="#38BDF8"/>
+          </g>
+        </svg>
+      `,
+      apollo13: `
+        <svg viewBox="0 0 320 240" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="apollo-sky" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#0F172A"/>
+              <stop offset="65%" stop-color="#1E3A8A"/>
+              <stop offset="100%" stop-color="#3B82F6"/>
+            </linearGradient>
+          </defs>
+          <rect width="320" height="240" fill="url(#apollo-sky)"/>
+          <!-- Moon & Return Trajectory Arc -->
+          <circle cx="256" cy="56" r="26" fill="#E2E8F0" stroke="#94A3B8" stroke-width="2"/>
+          <circle cx="248" cy="48" r="5" fill="#CBD5E1"/><circle cx="264" cy="64" r="7" fill="#CBD5E1"/>
+          <path d="M62 192 Q158 58 232 62" fill="none" stroke="#F4C33B" stroke-width="3" stroke-dasharray="6 6"/>
+          <!-- Launch Tower -->
+          <g stroke="#94A3B8" stroke-width="2.5" fill="none">
+            <rect x="92" y="72" width="28" height="136"/>
+            <line x1="92" y1="100" x2="120" y2="124"/><line x1="120" y1="100" x2="92" y2="124"/>
+            <line x1="92" y1="136" x2="120" y2="160"/><line x1="120" y1="136" x2="92" y2="160"/>
+            <line x1="120" y1="90" x2="146" y2="90" stroke="#EE632E" stroke-width="3.5"/>
+          </g>
+          <!-- Saturn V Rocket -->
+          <g transform="translate(158, 128)">
+            <!-- Flame & Smoke Clouds -->
+            <polygon points="-14,66 14,66 0,104" fill="#F97316"/>
+            <polygon points="-7,66 7,66 0,90" fill="#FEF08A"/>
+            <circle cx="-26" cy="88" r="24" fill="#F8FAFC" opacity="0.9"/>
+            <circle cx="28" cy="90" r="26" fill="#F8FAFC" opacity="0.9"/>
+            <circle cx="0" cy="98" r="24" fill="#FED7AA" opacity="0.9"/>
+            <!-- Rocket Body -->
+            <polygon points="-16,66 -26,74 -16,44" fill="#1E293B"/>
+            <polygon points="16,66 26,74 16,44" fill="#1E293B"/>
+            <rect x="-16" y="-44" width="32" height="110" rx="3" fill="#FFFFFF" stroke="#1E293B" stroke-width="2.5"/>
+            <rect x="-16" y="24" width="32" height="18" fill="#1E293B"/>
+            <rect x="-16" y="-16" width="32" height="10" fill="#EE632E"/>
+            <!-- Nose Cone -->
+            <polygon points="-16,-44 16,-44 0,-82" fill="#FFFFFF" stroke="#1E293B" stroke-width="2.5"/>
+            <line x1="0" y1="-82" x2="0" y2="-96" stroke="#EE632E" stroke-width="3"/>
+          </g>
+        </svg>
+      `
+    };
+
+    // =========================================================================
+    // 2. 8 STORIES DATA (Verbatim from 故事加油站.pdf)
+    //    若要替換為真實圖片，只需在 imageUrl 填入檔名（例如 "./images/wright.jpg"）
+    // =========================================================================
+    const STORIES = [
+      {
+        id: 'wright',
+        folderName: '萊特兄弟',
+        detailTitle: '萊特兄弟',
+        category: '發明與科學',
+        takeaway: '懷疑原本的計算，自己做小型風洞反覆測試與修正！',
+        imageUrl: '', // 選填：放入圖片網址或相對路徑，留空會顯示內建專屬插畫
+        svg: STORY_SVGS.wright,
+        paragraphs: [
+          '一百多年前，許多人都想製造能載人飛行的機器。萊特兄弟先從風箏和滑翔機開始測試，但一九○○年和一九○一年的滑翔機，飛行表現都比預期差。他們懷疑原本的計算可能不夠準確，因此兄弟倆開始自己製作小型風洞，測試不同形狀的機翼，重新整理資料，並改良機翼和操控方式。',
+          '經過將近五年的研究、試飛和修改，一九○三年十二月十七日，他們終於完成第一次受控制的動力飛行。第一次成功只飛了十二秒，但這短短的十二秒是從前面無數次的失敗經驗中，不斷修正、測試再修正所得到的心血結晶，也成就了人類飛行史上的一大創舉。'
+        ]
+      },
+      {
+        id: 'tai',
+        folderName: '戴資穎',
+        detailTitle: '戴資穎',
+        category: '運動與突破',
+        takeaway: '正視失誤，改變習慣加強體能並讓球風更穩定全面！',
+        imageUrl: '',
+        svg: STORY_SVGS.tai,
+        paragraphs: [
+          '戴資穎以靈活多變的球風聞名，但成為世界頂尖選手的過程中，她也經歷過許多輸球和表現不理想的時刻。每當比賽失利，她會從自己的失誤、專注力和臨場調整中找出需要改進的地方。',
+          '二○一五年戰績不佳後，她接受專業團隊的建議，開始調整飲食，加強核心肌群、肌力和體能訓練。原本不喜歡重量訓練的她，也願意為了突破自己而改變習慣。除此之外，她還調整原本擅長的球風，不再過度依賴假動作，而是讓打法更加穩定、全面。',
+          '經過長時間的累積與修正，她在二○一六年成為臺灣首位世界羽球球后，後來更長時間保持世界第一的好成績。'
+        ]
+      },
+      {
+        id: 'lego',
+        folderName: '樂高',
+        detailTitle: '樂高',
+        category: '品牌與經營',
+        takeaway: '停止盲目擴張，把資源重新聚焦在最擅長的積木本業！',
+        imageUrl: '',
+        svg: STORY_SVGS.lego,
+        paragraphs: [
+          '樂高公司靠著能自由拼組的積木，受到世界各地孩子的喜愛。然而，隨著電玩興起、玩具市場競爭越來越激烈，他們擔心只靠積木無法持續成長，於是積極拓展新事業，包括服飾、遊樂園，以及各種不同玩法的玩具。沒想到，部分新產品沒有預期中受歡迎，越來越多的積木種類和特殊零件，也讓製造與管理成本不斷增加。二○○三年，樂高的營業額大幅下滑，二○○四年更嚴重虧損，面臨巨大的經營危機。',
+          '樂高公司發現，他們過度追求新產品和事業擴張，反而忽略了自己最擅長的積木玩具。於是，樂高開始減少過多的產品與零件、控制成本，恢復受歡迎的系列，並出售樂高樂園的經營業務，把資源重新集中在積木上。同時，他們也更加重視消費者的意見，了解孩子真正喜歡的玩法。經過一連串調整，樂高終於在二○○五年轉虧為盈，逐漸走出危機。'
+        ]
+      },
+      {
+        id: 'spielberg',
+        folderName: '史蒂芬史匹柏',
+        detailTitle: '史蒂芬史匹柏',
+        category: '電影與創意',
+        takeaway: '道具壞掉不等它修好，改用視角、配樂與表情營造更強張力！',
+        imageUrl: '',
+        svg: STORY_SVGS.spielberg,
+        paragraphs: [
+          '史蒂芬・史匹柏拍攝電影《大白鯊》時，原本計畫讓巨大的機械鯊魚不斷出現在畫面中。可是，機械鯊魚下水後常常故障，有時無法移動，有時甚至不能正常升到水面，拍攝進度因此嚴重落後。',
+          '史匹柏沒有一直等待道具修好，他決定改用鯊魚在水下移動的視角、露出海面的背鰭、令人不安的音樂，以及演員害怕的表情等畫面，來暗示鯊魚正在靠近。結果，觀眾因為不知道鯊魚何時會出現，反而更加緊張。',
+          '這個決定翻轉了原本面臨的拍攝困境，獨特的表現方法也使這部電影成為了顛覆影史的巨作。'
+        ]
+      },
+      {
+        id: 'disney',
+        folderName: '華特迪士尼',
+        detailTitle: '華特迪士尼',
+        category: '動畫與夢想',
+        takeaway: '破產後沒有放棄，找到擅長財務的夥伴分工合作重新出發！',
+        imageUrl: '',
+        svg: STORY_SVGS.disney,
+        paragraphs: [
+          '華特・迪士尼年輕時就對繪畫和動畫充滿興趣，但剛開始工作並不順利。他曾在廣告公司從事繪圖工作，也接過商業動畫案，卻始終沒有穩定的發展。後來，他在堪薩斯城創辦了一間動畫公司，希望靠動畫實現夢想，卻因缺乏經營經驗、製作成本高於預期和合約問題而破產，公司最後在一九二三年破產。',
+          '失敗後，迪士尼沒有放棄，而是前往好萊塢重新開始，與擅長財務管理的哥哥洛伊合作成立新公司。這一次，他更重視分工、資金與發行合約，也持續改進動畫技術。後來，他陸續創造米老鼠，並推出《白雪公主》、《木偶奇遇記》、《小飛象》、《仙履奇緣》等代表作品，逐漸建立起影響世界的動畫事業，如今，迪士尼公司更成為世界首屈一指的動畫公司。'
+        ]
+      },
+      {
+        id: 'kfc',
+        folderName: '肯德基爺爺',
+        detailTitle: '肯德基爺爺',
+        category: '餐飲與毅力',
+        takeaway: '66歲關店不否定自己，改用配方授權與親自示範闖出新路！',
+        imageUrl: '',
+        svg: STORY_SVGS.kfc,
+        paragraphs: [
+          '什麼？肯德基爺爺其實不叫肯德基？哈蘭・桑德斯原本在美國肯塔基州經營加油站，並為客人提供餐點，其中最受歡迎的料理，是他自己調配香料並用壓力鍋烹煮的炸雞。靠著獨特的味道，他的餐廳曾吸引不少過路旅客，甚至在幾年後陸續買下其他店面，擴展他的餐廳。然而，後來新的州際公路改變了原本的交通路線，經過餐廳的車輛和客人逐漸減少，生意受到嚴重影響，在桑德斯66歲這一年，他把餐廳賣掉，靠著社會保險金的補助過活。',
+          '雖然經營多年的事業失敗了，桑德斯並沒有因此否定自己的炸雞。他決定不再只靠自己開店，而是帶著廚具、香料和炸雞配方，拜訪其他餐廳，親自示範做法，希望對方採用他的配方，再以收取權利金的方式合作。雖然過程被拒絕了許多次，他仍不放棄，持續尋找願意合作的餐廳。在他四處奔走的努力下，終於將他的炸雞配方賣給更多餐廳，也逐漸發展成後來的肯德基連鎖事業。'
+        ]
+      },
+      {
+        id: 'hubble',
+        folderName: '哈伯望遠鏡',
+        detailTitle: '哈伯太空望遠鏡',
+        category: '天文與探索',
+        takeaway: '影像模糊沒有放棄，製作校正設備並派太空人升空修復！',
+        imageUrl: '',
+        svg: STORY_SVGS.hubble,
+        paragraphs: [
+          '天文學家萊曼・史匹哲在1940年代提出了太空望遠鏡的構想，因為地球大氣會影響觀測效果，他認為如果把望遠鏡送到太空，不但能拍到更清楚的影像，也能看見地面望遠鏡難以觀察的宇宙現象。',
+          '1960年代，美國太空科技逐漸成熟，便開始積極推動大型太空望遠鏡，並將其命名為哈伯太空望遠鏡，以紀念天文學家愛德溫・哈伯。期間經歷了重重挑戰與難關，最後太空總署終於在1990年將哈伯望遠鏡發射升空。',
+          '在眾人引頸期盼中，哈伯開始執行它的任務，然而，他傳回的第一張影像卻令人大失所望。原來是主鏡的弧度有誤差而導致影像十分模糊，後來科學家重新檢視並製作了校正設備，並派太空人前往維修，終於讓哈伯恢復清晰的觀測能力。此後，哈伯又接受多次維護與設備更新，持續拍攝遙遠星系、恆星與行星等重要影像，至今仍是人類探索宇宙的重要工具之一。'
+        ]
+      },
+      {
+        id: 'apollo13',
+        folderName: '阿波羅13號',
+        detailTitle: '阿波羅13號登月計畫',
+        category: '團隊與應變',
+        takeaway: '遇險立刻調整目標，善用現有材料反覆測試把人平安帶回家！',
+        imageUrl: '',
+        svg: STORY_SVGS.apollo13,
+        paragraphs: [
+          '一九七○年，阿波羅十三號太空船原本要登陸月球，途中卻發生氧氣槽爆炸。太空船失去部分電力和氧氣，眼看登月計畫已經不可能完成，三名太空人的生命也受到威脅，地面控制中心立刻把目標從「登上月球」改成「讓太空人安全回家」。工程師必須在有限的時間內，計算新的航行路線、節省電力，還要解決艙內二氧化碳增加的問題。他們只能使用太空船上現有的材料，設計臨時裝置，並在地面反覆測試，再把步驟一項一項告訴太空人。',
+          '最後，三名太空人終於平安返回地球。雖然，這次任務沒有完成原本的登月目標，但團隊臨危不亂、迅速調整作法，讓原本可能造成重大傷亡的任務，成為一次成功的救援行動。這次經驗也讓太空總署重新檢討太空船的設計、設備與安全程序，並把學到的教訓運用在後續任務中。'
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 3. STATE & LOCAL PROGRESS PERSISTENCE
+    // =========================================================================
+    const STORAGE_KEY = 'story_station_read_ids_v1';
+    let readStoryIds = new Set();
+    let soundEnabled = true;
+    let currentFontSize = 'md'; // 'sm' | 'md' | 'lg'
+    let activeStoryId = null;
+
+    function loadProgress() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const arr = JSON.parse(raw);
+          if (Array.isArray(arr)) {
+            readStoryIds = new Set(arr);
+          }
+        }
+      } catch (e) {
+        readStoryIds = new Set();
+      }
+    }
+
+    function saveProgress() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(Array.from(readStoryIds)));
+      } catch (e) {
+        // Ignore storage errors
+      }
+    }
+
+    // =========================================================================
+    // 4. SYNTHESIZED SOUND EFFECTS (Tone.js)
+    // =========================================================================
+    async function playTone(notes) {
+      if (!soundEnabled || typeof Tone === 'undefined') return;
+      try {
+        if (Tone.context.state !== 'running') {
+          await Tone.start();
+        }
+        const synth = new Tone.PolySynth(Tone.Synth, {
+          oscillator: { type: 'sine' },
+          envelope: { attack: 0.015, decay: 0.16, sustain: 0.04, release: 0.25 }
+        }).toDestination();
+        synth.volume.value = -12;
+        const now = Tone.now();
+        notes.forEach((n, idx) => {
+          synth.triggerAttackRelease(n, '16n', now + idx * 0.07);
+        });
+      } catch (e) {
+        // Ignore audio errors
+      }
+    }
+
+    // =========================================================================
+    // 5. TOAST NOTIFICATIONS (Non-blocking replacement for alert())
+    // =========================================================================
+    function showToast(message) {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+      const el = document.createElement('div');
+      el.className = 'pointer-events-auto px-4 py-3 rounded-2xl bg-slate-800 text-white text-xs sm:text-sm font-bold shadow-xl border border-amber-300/40 transition-all duration-300 translate-y-2 opacity-0';
+      el.textContent = message;
+      container.appendChild(el);
+
+      requestAnimationFrame(() => {
+        el.classList.remove('translate-y-2', 'opacity-0');
+      });
+
+      setTimeout(() => {
+        el.classList.add('translate-y-2', 'opacity-0');
+        setTimeout(() => el.remove(), 300);
+      }, 2800);
+    }
+
+    // =========================================================================
+    // 6. HELPER: RENDER STORY VISUAL (Photo with Graceful SVG Fallback)
+    // =========================================================================
+    function createVisualElement(story) {
+      const wrapper = document.createElement('div');
+      wrapper.className = 'w-full h-full relative';
+
+      if (story.imageUrl && story.imageUrl.trim()) {
+        const img = document.createElement('img');
+        img.src = story.imageUrl.trim();
+        img.alt = story.detailTitle;
+        img.className = 'w-full h-full object-cover';
+        img.onerror = () => {
+          wrapper.innerHTML = story.svg;
+        };
+        wrapper.appendChild(img);
+      } else {
+        wrapper.innerHTML = story.svg;
+      }
+      return wrapper;
+    }
+
+    // =========================================================================
+    // 7. RENDER DIRECTORY FOLDERS (Matching PDF Page 2 Retro Folder Style)
+    // =========================================================================
+    function updateProgressUI() {
+      const count = readStoryIds.size;
+      const total = STORIES.length;
+      const pct = Math.round((count / total) * 100);
+
+      document.getElementById('read-count').textContent = count;
+      document.getElementById('progress-bar-fill').style.width = `${pct}%`;
+
+      const resetBtn = document.getElementById('btn-reset-progress');
+      if (count > 0) {
+        resetBtn.classList.remove('hidden');
+      } else {
+        resetBtn.classList.add('hidden');
+      }
+
+      const msgEl = document.getElementById('progress-encouragement');
+      if (count === 0) {
+        msgEl.textContent = '每讀完一個故事，資料夾就會蓋上「已加油 ✓」印章喔！';
+      } else if (count < total) {
+        msgEl.textContent = `太棒了！已經收集了 ${count} 則故事能量，還有 ${total - count} 個資料夾等你探索！`;
+      } else {
+        msgEl.textContent = '🎉 恭喜完成全部 8 則故事閱讀！能量滿格出發吧！';
+      }
+    }
+
+    function renderDirectory() {
+      const grid = document.getElementById('folder-grid');
+      grid.innerHTML = '';
+
+      STORIES.forEach((story, index) => {
+        const isRead = readStoryIds.has(story.id);
+
+        const cardBtn = document.createElement('button');
+        cardBtn.type = 'button';
+        cardBtn.className = 'group flex flex-col items-center text-center focus:outline-none cursor-pointer transition-transform duration-200 hover:-translate-y-2 active:scale-[0.98]';
+        cardBtn.setAttribute('aria-label', `打開${story.folderName}的故事資料夾`);
+
+        // Retro Folder Structure: Dual Top Tabs + Yellow Header + Image Window
+        const folderShell = document.createElement('div');
+        folderShell.className = 'w-full relative pt-4';
+
+        // Top-left dual tabs (Orange-red + Blue, exactly like the PDF!)
+        const tabsRow = document.createElement('div');
+        tabsRow.className = 'absolute top-0 left-3 flex items-end gap-1 z-0';
+        tabsRow.innerHTML = `
+          <span class="w-16 h-6 rounded-t-xl bg-[#EE632E] block shadow-sm"></span>
+          <span class="w-16 h-5 rounded-t-xl bg-[#2861D1] block shadow-sm"></span>
+        `;
+        folderShell.appendChild(tabsRow);
+
+        // Main Yellow Folder Frame
+        const frame = document.createElement('div');
+        frame.className = 'relative z-10 w-full rounded-2xl bg-[#F4C33B] p-1.5 shadow-md shadow-amber-900/10 group-hover:shadow-xl group-hover:shadow-amber-900/20 transition-shadow border-2 border-amber-400/70';
+
+        // Folder Top Bar with 3 White Dots
+        const topBar = document.createElement('div');
+        topBar.className = 'flex items-center justify-between px-2.5 pt-0.5 pb-1.5';
+        topBar.innerHTML = `
+          <span class="text-[11px] font-black text-amber-950/75 tracking-wider">0${index + 1}</span>
+          <div class="flex items-center gap-1.5" aria-hidden="true">
+            <span class="w-2.5 h-2.5 rounded-full bg-white"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-white"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-white"></span>
+          </div>
+        `;
+        frame.appendChild(topBar);
+
+        // Inner Thumbnail Viewport
+        const viewport = document.createElement('div');
+        viewport.className = 'relative w-full aspect-[4/3] rounded-xl bg-white overflow-hidden';
+        viewport.appendChild(createVisualElement(story));
+
+        // Read Stamp Overlay Badge (if already read)
+        if (isRead) {
+          const stamp = document.createElement('span');
+          stamp.className = 'absolute top-2 right-2 px-2.5 py-1 rounded-full bg-[#269B66] text-white text-[11px] font-bold shadow-md flex items-center gap-1 border-2 border-white';
+          stamp.innerHTML = '<span>✓</span><span>已加油</span>';
+          viewport.appendChild(stamp);
+        }
+
+        // Hover Prompt Ribbon
+        const hoverCue = document.createElement('div');
+        hoverCue.className = 'absolute inset-x-0 bottom-0 py-1.5 bg-slate-900/70 text-white text-xs font-bold opacity-0 group-hover:opacity-100 transition-opacity backdrop-blur-[2px]';
+        hoverCue.textContent = '點我閱讀故事 📖';
+        viewport.appendChild(hoverCue);
+
+        frame.appendChild(viewport);
+        folderShell.appendChild(frame);
+        cardBtn.appendChild(folderShell);
+
+        // Folder Label Underneath (matching Page 2 bold title)
+        const titleEl = document.createElement('div');
+        titleEl.className = 'mt-3 flex items-center justify-center gap-1.5';
+        titleEl.innerHTML = `
+          <span class="text-lg sm:text-xl font-black text-slate-800 group-hover:text-[#EE632E] transition-colors tracking-wide">
+            ${story.folderName}
+          </span>
+        `;
+        cardBtn.appendChild(titleEl);
+
+        cardBtn.addEventListener('click', () => openStory(story.id));
+        grid.appendChild(cardBtn);
+      });
+
+      updateProgressUI();
+    }
+
+    // =========================================================================
+    // 8. OPEN STORY DETAIL & RETURN TO DIRECTORY
+    // =========================================================================
+    const TITLE_COLORS = ['#269B66', '#2861D1', '#EE632E', '#F4C33B'];
+
+    function applyFontSizeClass() {
+      const bodyEl = document.getElementById('story-detail-body');
+      const sizeMap = {
+        sm: 'space-y-5 text-slate-700 leading-[1.9] text-sm sm:text-base font-medium tracking-wide',
+        md: 'space-y-5 text-slate-700 leading-[1.95] text-base sm:text-lg font-medium tracking-wide',
+        lg: 'space-y-6 text-slate-800 leading-[2.0] text-lg sm:text-2xl font-medium tracking-wide'
+      };
+      bodyEl.className = sizeMap[currentFontSize] || sizeMap.md;
+
+      document.querySelectorAll('.font-size-btn').forEach((btn) => {
+        if (btn.dataset.fontsize === currentFontSize) {
+          btn.className = 'font-size-btn px-2.5 py-1 rounded-xl text-xs font-bold bg-[#F4C33B] text-slate-900 transition-all cursor-pointer';
+        } else {
+          btn.className = 'font-size-btn px-2.5 py-1 rounded-xl text-xs font-bold text-slate-600 hover:bg-amber-100 transition-all cursor-pointer';
+        }
+      });
+    }
+
+    function openStory(storyId) {
+      const index = STORIES.findIndex((s) => s.id === storyId);
+      if (index === -1) return;
+
+      const story = STORIES[index];
+      activeStoryId = story.id;
+      playTone(['C5', 'E5']);
+
+      // Mark as read and check for all-8 completion celebration
+      const wasAlreadyAllRead = readStoryIds.size === STORIES.length;
+      readStoryIds.add(story.id);
+      saveProgress();
+      updateProgressUI();
+
+      if (!wasAlreadyAllRead && readStoryIds.size === STORIES.length) {
+        setTimeout(() => {
+          showToast('🎉 太厲害了！你已經讀完所有 8 則故事囉！');
+        }, 400);
+      }
+
+      // Populate metadata
+      document.getElementById('story-index-num').textContent = index + 1;
+      document.getElementById('story-category-tag').textContent = story.category;
+      document.getElementById('story-frame-badge').textContent = `${story.folderName}・檔案`;
+      document.getElementById('story-key-takeaway').textContent = story.takeaway;
+
+      // Render colorful playful outlined characters for title (matching PDF Pages 3–10)
+      const titleEl = document.getElementById('story-detail-title');
+      titleEl.innerHTML = '';
+      Array.from(story.detailTitle).forEach((char, idx) => {
+        const span = document.createElement('span');
+        span.textContent = char;
+        span.style.color = TITLE_COLORS[idx % TITLE_COLORS.length];
+        span.className = 'inline-block drop-shadow-[1.5px_2px_0px_#1e293b]';
+        titleEl.appendChild(span);
+      });
+
+      // Render visual illustration or photo
+      const visualEl = document.getElementById('story-detail-visual');
+      visualEl.innerHTML = '';
+      visualEl.appendChild(createVisualElement(story));
+
+      // Render paragraphs cleanly
+      const bodyEl = document.getElementById('story-detail-body');
+      bodyEl.innerHTML = '';
+      story.paragraphs.forEach((text) => {
+        const p = document.createElement('p');
+        p.className = 'indent-8 text-justify';
+        p.textContent = text;
+        bodyEl.appendChild(p);
+      });
+      applyFontSizeClass();
+
+      // Switch views cleanly (no accidental slide advancing!)
+      document.getElementById('view-directory').classList.add('hidden');
+      document.getElementById('view-story').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function returnToDirectory() {
+      if (!activeStoryId) return;
+      activeStoryId = null;
+      playTone(['G4', 'C5']);
+
+      document.getElementById('view-story').classList.add('hidden');
+      document.getElementById('view-directory').classList.remove('hidden');
+      renderDirectory();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // =========================================================================
+    // 9. EVENT LISTENERS & INITIALIZATION
+    // =========================================================================
+    document.getElementById('brand-home-btn').addEventListener('click', () => {
+      if (activeStoryId) {
+        returnToDirectory();
+      } else {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    });
+
+    document.getElementById('btn-back-top').addEventListener('click', returnToDirectory);
+    document.getElementById('btn-back-bottom').addEventListener('click', returnToDirectory);
+
+    document.querySelectorAll('.font-size-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        currentFontSize = btn.dataset.fontsize;
+        applyFontSizeClass();
+        playTone(['E5']);
+      });
+    });
+
+    document.getElementById('btn-sound-toggle').addEventListener('click', () => {
+      soundEnabled = !soundEnabled;
+      document.getElementById('sound-icon').textContent = soundEnabled ? '🔊' : '🔇';
+      document.getElementById('sound-label').textContent = soundEnabled ? '音效' : '靜音';
+      if (soundEnabled) playTone(['C5']);
+    });
+
+    document.getElementById('btn-reset-progress').addEventListener('click', () => {
+      readStoryIds.clear();
+      saveProgress();
+      renderDirectory();
+      showToast('已清除閱讀印章，可以重新探索囉！');
+    });
+
+    // Support Escape key to return to directory
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && activeStoryId) {
+        returnToDirectory();
+      }
+    });
+
+    // Boot app
+    window.onload = function () {
+      loadProgress();
+      renderDirectory();
+    };
+  </script>
+</body>
+</html>
